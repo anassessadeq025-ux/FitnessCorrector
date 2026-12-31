@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import session_card, empty, badge %}{% block title %}Planning{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Planning des séances</h1><p>Annulation possible jusqu’à {{ hours }} h avant le début.</p></div>
+<div class="actions"><a class="btn small {{ '' if view == 'liste' else 'ghost' }}" href="{{ url_for('public.planning', **filters) }}">Liste</a><a class="btn small {{ '' if view == 'semaine' else 'ghost' }}" href="{{ url_for('public.planning', view='semaine', **filters) }}">Semaine</a></div></div>
+<form class="filters" method="get">
+  <input type="hidden" name="view" value="{{ view }}">
+  <label>{{ 'À partir du' if view == 'semaine' else 'Date' }}<input type="date" name="day" value="{{ filters.day }}"></label>
+  <label>Activité<select name="activity"><option value="">Toutes</option>{% for a in activities %}<option value="{{ a.id }}" {{ 'selected' if filters.activity == a.id|string }}>{{ a.name }}</option>{% endfor %}</select></label>
+  <label>Coach<select name="coach"><option value="">Tous</option>{% for c in coaches %}<option value="{{ c.id }}" {{ 'selected' if filters.coach == c.id|string }}>{{ c.name }}</option>{% endfor %}</select></label>
+  <button class="btn">Filtrer</button><a class="btn ghost" href="/planning">Réinitialiser</a>
+</form>
+{% if view == 'semaine' %}
+<div class="week">{% for day, rows in week %}<div><strong>{{ day|fr_date }}</strong>{% for s in rows %}<article><strong>{{ s.starts[11:16] }}</strong> {{ s.name }}<br><span class="muted">{{ s.taken }}/{{ s.capacity }} · {{ s.room }}</span>{% if s.booking == 'confirmee' %}<br>{{ badge('✓ Réservée','ok') }}{% endif %}<br><a href="{{ url_for('public.planning', day=day) }}">Voir</a></article>{% else %}<p class="muted">—</p>{% endfor %}</div>{% endfor %}</div>
+{% elif sessions %}<div class="grid">{% for s in sessions %}{{ session_card(s, user, request.full_path) }}{% endfor %}</div>
+{% else %}{{ empty('Aucune séance à venir ne correspond à ces filtres.') }}{% endif %}
+{% endblock %}

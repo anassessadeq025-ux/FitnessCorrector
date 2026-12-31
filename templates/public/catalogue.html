@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "macros.html" import badge, empty %}{% block title %}Exercices{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Catalogue des exercices</h1><p>{{ rows|length }} sur {{ total }} exercices · niveaux donnés à titre indicatif.</p></div></div>
+<form class="filters" method="get">
+  <label>Recherche<input type="search" name="q" value="{{ filters.q }}" placeholder="squat, curl, développé…"></label>
+  <label>Muscle<select name="muscle"><option value="">Tous</option>{% for m in muscles %}<option {{ 'selected' if m == filters.muscle }}>{{ m }}</option>{% endfor %}</select></label>
+  <label>Niveau<select name="niveau"><option value="">Tous</option>{% for m in levels %}<option {{ 'selected' if m == filters.niveau }}>{{ m }}</option>{% endfor %}</select></label>
+  <label>Matériel<select name="materiel"><option value="">Tous</option>{% for m in equipments %}<option {{ 'selected' if m == filters.materiel }}>{{ m }}</option>{% endfor %}</select></label>
+  <button class="btn">Filtrer</button><a class="btn ghost" href="/catalogue">Réinitialiser</a>
+</form>
+{% if rows %}<div class="grid">{% for e in rows %}
+<article class="card exercise">{% if e.gif %}<img loading="lazy" src="{{ url_for('static', filename='exercises/' + e.gif) }}" alt="Démonstration : {{ e.nom }}">{% endif %}
+<h3>{{ e.nom }}</h3><div class="tags">{% for m in e.muscles %}{{ badge(m,'ok') }}{% endfor %}{{ badge(e.niveau, {'Débutant':'neutral','Avancé':'bad'}.get(e.niveau,'warn')) }}</div>
+<p class="muted">{{ e.description }}</p><p><small>{{ e.materiel|join(', ') }}</small></p>
+<a class="btn ghost" href="{{ url_for('public.exercise', ident=e.id) }}">Voir les instructions</a></article>
+{% endfor %}</div>{% else %}{{ empty('Aucun exercice ne correspond à votre recherche.') }}{% endif %}
+{% endblock %}

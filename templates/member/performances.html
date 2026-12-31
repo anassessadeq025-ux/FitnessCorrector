@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "macros.html" import tile, empty %}{% block title %}Mes performances{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Mes performances</h1><p>Résultats enregistrés depuis le coach visuel.</p></div><a class="btn" href="/coach">Nouvel entraînement</a></div>
+{% if rows %}<div class="tiles">{% for t in totals %}{{ tile(EXERCISES[t.exercise], t.reps, t.good|string + ' dans les critères · meilleure série : ' + t.best|string, 'dumbbell') }}{% endfor %}</div>
+<section class="panel table-wrap"><table><thead><tr><th>Date</th><th>Exercice</th><th>Répétitions</th><th>Dans les critères</th><th>Durée</th></tr></thead><tbody>
+{% for w in rows %}<tr><td>{{ w.created_at|fr_datetime }}</td><td>{{ EXERCISES[w.exercise] }}</td><td>{{ w.reps }}</td><td>{{ w.good_reps }} ({{ (100 * w.good_reps / w.reps)|round|int }} %)</td><td>{{ w.seconds // 60 }} min {{ w.seconds % 60 }} s</td></tr>{% endfor %}
+</tbody></table></section>{% else %}{{ empty('Aucun entraînement enregistré. Lancez le coach visuel puis enregistrez votre série.') }}{% endif %}
+{% endblock %}

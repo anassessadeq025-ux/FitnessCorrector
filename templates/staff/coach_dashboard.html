@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import tile, empty %}{% block title %}Tableau de bord coach{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">Espace coach</span><h1>Bonjour {{ user.name.split()[0] }}</h1><p>Vos séances et le suivi des adhérents.</p></div><a class="btn" href="/gestion/seances/nouvelle">Planifier une séance</a></div>
+<div class="tiles">{{ tile('Séances du jour', today|length, '', 'calendar') }}{{ tile('Séances à venir', total, '', 'activity') }}{{ tile('Places réservées', booked, 'sur vos séances à venir', 'check') }}{{ tile('Adhérents actifs', members, '', 'users') }}</div>
+<section class="panel table-wrap"><h2>Aujourd’hui</h2>{% if today %}<table><tbody>{% for s in today %}<tr><td>{{ s.starts[11:16] }}</td><td>{{ s.name }}</td><td>{{ s.room }}</td><td>{{ s.taken }}/{{ s.capacity }}</td><td><a href="/gestion/seances/{{ s.id }}">Participants et présence</a></td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">Aucune séance aujourd’hui.</p>{% endif %}</section>
+<div class="two">
+<section class="panel table-wrap"><div class="panel-head"><h2>Prochaines séances</h2><a href="/gestion/seances">Tout voir</a></div>{% if upcoming %}<table><tbody>{% for s in upcoming %}<tr><td>{{ s.starts|fr_datetime }}</td><td><a href="/gestion/seances/{{ s.id }}">{{ s.name }}</a></td><td>{{ s.taken }}/{{ s.capacity }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">Aucune séance planifiée.</p>{% endif %}</section>
+<section class="panel"><h2>Entraînements des adhérents</h2>{% for w in workouts %}<p><a href="/gestion/membres/{{ w.person_id }}">{{ w.name }}</a> · {{ EXERCISES[w.exercise] }} · {{ w.good_reps }}/{{ w.reps }} correctes <span class="muted">{{ w.created_at|fr_datetime }}</span></p>{% else %}<p class="muted">Aucun entraînement enregistré.</p>{% endfor %}</section></div>
+{% endblock %}

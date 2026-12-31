@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge, empty %}{% block title %}Utilisateurs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Utilisateurs et coachs</h1><p>{{ rows|length }} compte(s)</p></div><a class="btn" href="/admin/utilisateurs/nouveau">Nouveau compte</a></div>
+<form class="filters" method="get"><label>Recherche<input type="search" name="q" value="{{ q }}" placeholder="nom ou e-mail"></label><label>Rôle<select name="role"><option value="">Tous</option>{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if role == k }}>{{ v }}</option>{% endfor %}</select></label><button class="btn">Filtrer</button></form>
+{% if rows %}<section class="panel table-wrap"><table><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+{% for p in rows %}<tr><td><strong>{{ p.name }}</strong></td><td>{{ p.email or '—' }}</td><td>{{ badge(ROLES.get(p.role, p.role)) }}</td><td>{{ badge(p.status|capitalize, 'ok' if p.status == 'actif' else 'bad') }}{% if p.status_reason %}<br><small class="muted">{{ p.status_reason }}</small>{% endif %}</td>
+<td><div class="actions"><a class="btn ghost small" href="/admin/utilisateurs/{{ p.id }}">Modifier</a>{% if p.id != user.id %}<form method="post" action="/admin/utilisateurs/{{ p.id }}/supprimer">{{ csrf() }}<button class="btn danger small" data-confirm="Supprimer le compte de {{ p.name }} ?">Supprimer</button></form>{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></section>{% else %}{{ empty('Aucun utilisateur trouvé.') }}{% endif %}
+{% endblock %}

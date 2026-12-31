@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "macros.html" import badge, empty %}{% block title %}Adhérents{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Adhérents</h1><p>{{ rows|length }} adhérent(s)</p></div>{% if user.role == 'admin' %}<div class="actions"><a class="btn" href="/admin/utilisateurs/nouveau">Nouvel adhérent</a><a class="btn ghost" href="/export">Exporter les abonnements (CSV)</a></div>{% endif %}</div>
+<form class="filters" method="get"><label>Nom, e-mail ou identifiant<input type="search" name="q" value="{{ q }}"></label><button class="btn">Rechercher</button></form>
+{% if rows %}<section class="panel table-wrap"><table><thead><tr><th>N°</th><th>Nom</th><th>E-mail</th><th>Compte</th><th>Abonnement</th><th></th></tr></thead><tbody>
+{% for r, m in rows %}<tr><td>{{ r.id }}</td><td><strong>{{ r.name }}</strong></td><td>{{ r.email or '—' }}</td><td>{{ badge(r.status|capitalize, 'ok' if r.status == 'actif' else 'bad') }}</td><td>{{ badge(m.label, m.tone) }}</td><td><a href="/gestion/membres/{{ r.id }}">Fiche</a></td></tr>{% endfor %}
+</tbody></table></section>{% else %}{{ empty('Aucun adhérent trouvé.') }}{% endif %}
+{% endblock %}

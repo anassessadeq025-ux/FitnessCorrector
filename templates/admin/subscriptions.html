@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge, empty %}{% block title %}Abonnements{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Abonnements</h1><p>Les dates déterminent automatiquement le droit de réserver.</p></div><a class="btn ghost" href="/export">Exporter en CSV</a></div>
+<section class="panel"><h2>{{ 'Modifier l’abonnement' if edit else 'Activer un abonnement' }}</h2><form method="post" action="/admin/abonnements" class="form">{{ csrf() }}<input type="hidden" name="id" value="{{ edit.id if edit else '' }}">
+<label>Adhérent<select name="person_id" required>{% for m in members %}<option value="{{ m.id }}" {{ 'selected' if (edit and edit.person_id == m.id) or (not edit and preselected == m.id) }}>{{ m.name }}</option>{% endfor %}</select></label>
+<label>Formule<select name="plan_id" required>{% for p in plans %}<option value="{{ p.id }}" {{ 'selected' if edit and edit.plan_id == p.id }}>{{ p.name }} ({{ p.duration_days }} j)</option>{% endfor %}</select></label>
+<label>Début<input type="date" name="starts" value="{{ edit.starts if edit else today }}" required></label>
+<label>Fin <small class="muted">(vide : selon la formule)</small><input type="date" name="ends" value="{{ edit.ends if edit else '' }}"></label>
+<label>Statut<select name="status"><option value="actif">Actif</option><option value="suspendu" {{ 'selected' if edit and edit.status == 'suspendu' }}>Suspendu</option></select></label>
+<div class="actions"><button class="btn">Enregistrer</button>{% if edit %}<a href="/admin/abonnements">Annuler</a>{% endif %}</div></form></section>
+{% if rows %}<section class="panel table-wrap"><table><thead><tr><th>Adhérent</th><th>Formule</th><th>Période</th><th>État</th><th>Actions</th></tr></thead><tbody>
+{% for s in rows %}<tr><td><a href="/gestion/membres/{{ s.person_id }}">{{ s.member }}</a></td><td>{{ s.plan }}</td><td>{{ s.starts|fr_date }} → {{ s.ends|fr_date }}</td><td>{% if s.status == 'suspendu' %}{{ badge('Suspendu','bad') }}{% elif s.ends < today %}{{ badge('Expiré','bad') }}{% elif s.starts > today %}{{ badge('À venir','warn') }}{% else %}{{ badge('Actif','ok') }}{% endif %}</td>
+<td><div class="actions"><a class="btn ghost small" href="/admin/abonnements?edit={{ s.id }}">Modifier</a><form method="post" action="/admin/abonnements/{{ s.id }}/supprimer">{{ csrf() }}<button class="btn danger small" data-confirm="Supprimer cet abonnement ?">Supprimer</button></form></div></td></tr>{% endfor %}
+</tbody></table></section>{% else %}{{ empty('Aucun abonnement.') }}{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge, empty %}{% block title %}Participants{% endblock %}
+{% block content %}
+<p><a href="/gestion/seances">← Séances</a></p>
+<div class="page-head"><div><h1>{{ s.name }}</h1><p>{{ s.starts|fr_datetime }} · {{ s.room }} · Coach {{ s.coach or '—' }} · capacité {{ s.capacity }}</p></div></div>
+{% if participants %}<section class="panel table-wrap"><table><thead><tr><th>Adhérent</th><th>Réservation</th><th>Présence</th></tr></thead><tbody>
+{% for p in participants %}<tr><td><a href="/gestion/membres/{{ p.id }}">{{ p.name }}</a></td><td>{{ badge('Confirmée','ok') if p.status == 'confirmee' else badge('Annulée','bad') }}</td>
+<td>{% if p.status == 'confirmee' %}<form method="post" action="/gestion/seances/{{ s.id }}/presence/{{ p.id }}" class="actions">{{ csrf() }}
+{% if p.attendance %}{{ badge('Présent','ok') if p.attendance == 'present' else badge('Absent','warn') }}{% endif %}
+<button class="btn ghost small" name="attendance" value="present">Présent</button><button class="btn ghost small" name="attendance" value="absent">Absent</button></form>{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></section>{% else %}{{ empty('Aucune réservation pour cette séance.') }}{% endif %}
+{% endblock %}

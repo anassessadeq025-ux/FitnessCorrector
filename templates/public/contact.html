@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Contact & FAQ{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Informations pratiques</h1><p>Coordonnées fictives de démonstration, à remplacer par celles du centre.</p></div></div>
+<div class="two">
+<section class="panel"><h2>Nous trouver</h2><p><strong>Adresse :</strong> 12 boulevard de la Démo, Casablanca</p><p><strong>Téléphone :</strong> 05 00 00 00 00</p><p><strong>E-mail :</strong> contact@fitness.local</p>
+<h3>Horaires</h3><p>Lundi – vendredi : 7 h – 22 h<br>Samedi : 9 h – 19 h<br>Dimanche : 9 h – 13 h</p></section>
+<section class="panel"><h2>Questions fréquentes</h2>
+<details class="faq"><summary>Comment réserver une séance ?</summary><p>Créez un compte, faites activer votre abonnement, puis réservez depuis le planning.</p></details>
+<details class="faq"><summary>Jusqu’à quand puis-je annuler ?</summary><p>Jusqu’à {{ hours }} h avant le début de la séance.</p></details>
+<details class="faq"><summary>Comment activer mon abonnement ?</summary><p>Contactez le responsable du centre. Le paiement en ligne n’est pas proposé.</p></details>
+<details class="faq"><summary>Mes vidéos sont-elles enregistrées ?</summary><p>Non. L’image est analysée dans votre navigateur. Seuls les compteurs sont enregistrés, si vous le demandez.</p></details>
+</section></div>
+{% endblock %}

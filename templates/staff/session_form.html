@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block title %}Séance{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Modifier la séance' if row else 'Nouvelle séance' }}</h1></div>
+<section class="panel narrow"><form method="post" class="form">{{ csrf() }}
+<label>Activité<select name="activity_id" required>{% for a in activities %}<option value="{{ a.id }}" {{ 'selected' if values.get('activity_id')|string == a.id|string }}>{{ a.name }} ({{ a.duration }} min)</option>{% endfor %}</select></label>
+{% if user.role == 'admin' %}<label>Coach<select name="coach_id" required>{% for c in coaches %}<option value="{{ c.id }}" {{ 'selected' if values.get('coach_id')|string == c.id|string }}>{{ c.name }}</option>{% endfor %}</select></label>{% endif %}
+<label>Début<input type="datetime-local" name="starts" value="{{ values.get('starts','') }}" required></label>
+<label>Durée (min)<input type="number" name="duration" min="5" max="240" value="{{ values.get('duration','') or '' }}" placeholder="durée de l’activité"></label>
+<label>Capacité<input type="number" name="capacity" min="1" max="200" value="{{ values.get('capacity', 12) }}" required></label>
+<label>Salle<input name="room" maxlength="40" value="{{ values.get('room','') }}" required></label>
+<div class="actions"><button class="btn">Enregistrer</button><a href="/gestion/seances">Annuler</a></div></form></section>
+{% endblock %}

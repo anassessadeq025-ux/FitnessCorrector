@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}{% block title %}{{ e.nom }}{% endblock %}
+{% block content %}
+<p><a href="/catalogue">← Catalogue</a></p>
+<div class="page-head"><div><h1>{{ e.nom }}</h1><p>{{ e.original }}</p></div>{% if e.coach %}<a class="btn" href="{{ url_for('member.coach', exercise=e.coach) }}">S’entraîner avec le coach visuel</a>{% endif %}</div>
+<div class="two">
+<section class="panel exercise-hero">{% if e.gif %}<img src="{{ url_for('static', filename='exercises/' + e.gif) }}" alt="Démonstration : {{ e.nom }}">{% endif %}</section>
+<section class="panel"><p>{{ e.description }}</p>
+<p><strong>Niveau indicatif :</strong> {{ e.niveau }}</p><p><strong>Muscles ciblés :</strong> {{ e.muscles|join(', ') }}</p>
+<p><strong>Muscles secondaires :</strong> {{ e.secondaires|join(', ') or '—' }}</p><p><strong>Matériel :</strong> {{ e.materiel|join(', ') }}</p>
+<h2>Instructions</h2><ol>{% for step in e.etapes %}<li>{{ step }}</li>{% endfor %}</ol></section>
+</div>
+{% endblock %}

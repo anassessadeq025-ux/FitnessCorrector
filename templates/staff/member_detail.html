@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}{% block title %}{{ person.name }}{% endblock %}
+{% block content %}
+<p><a href="/gestion/membres">← Adhérents</a></p>
+<div class="page-head"><div><h1>{{ person.name }}</h1><p>{{ person.email or 'Sans compte' }}</p></div>{% if user.role == 'admin' %}<div class="actions"><a class="btn" href="/admin/abonnements?member={{ person.id }}">Ajouter un abonnement</a><a class="btn ghost" href="/admin/utilisateurs/{{ person.id }}">Modifier le compte</a></div>{% endif %}</div>
+<section class="panel">{{ badge(membership.label, membership.tone) }}{% if membership.sub %} Formule {{ membership.sub.plan }}, jusqu’au {{ membership.sub.ends|fr_date }}{% endif %}</section>
+<div class="two">
+<section class="panel table-wrap"><h2>Réservations{{ ' sur vos séances' if user.role == 'coach' }}</h2>{% if bookings %}<table><tbody>{% for b in bookings %}<tr><td>{{ b.starts|fr_datetime }}</td><td>{{ b.name }}</td><td>{{ badge('Confirmée','ok') if b.status == 'confirmee' else badge('Annulée','bad') }}</td><td>{{ {'present':'Présent','absent':'Absent'}.get(b.attendance,'') }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">Aucune réservation.</p>{% endif %}</section>
+<section class="panel table-wrap"><h2>Entraînements</h2>{% if workouts %}<table><tbody>{% for w in workouts %}<tr><td>{{ w.created_at|fr_datetime }}</td><td>{{ EXERCISES[w.exercise] }}</td><td>{{ w.good_reps }}/{{ w.reps }} correctes</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">Aucun entraînement enregistré.</p>{% endif %}</section></div>
+{% endblock %}

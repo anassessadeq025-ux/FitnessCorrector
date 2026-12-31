@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import badge, empty %}{% block title %}Mon abonnement{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Mon abonnement</h1><p>Statut, dates et conditions d’accès.</p></div></div>
+<section class="panel">{{ badge(membership.label, membership.tone) }}
+{% if membership.sub %}<h2>Formule {{ membership.sub.plan }}</h2><p>Du {{ membership.sub.starts|fr_date }} au {{ membership.sub.ends|fr_date }}</p><p class="muted">{{ membership.sub.description }}</p>{% if membership.days_left is not none %}<p>{{ membership.days_left }} jour(s) restant(s).</p>{% endif %}
+{% else %}<p>Aucun abonnement enregistré. Contactez le responsable du centre.</p>{% endif %}
+<p class="muted">Restriction : la réservation exige un abonnement actif à la date de la séance.</p></section>
+<section class="panel table-wrap"><h2>Historique</h2>{% if history %}<table><thead><tr><th>Formule</th><th>Début</th><th>Fin</th><th>État</th></tr></thead><tbody>{% for h in history %}<tr><td>{{ h.plan }}</td><td>{{ h.starts|fr_date }}</td><td>{{ h.ends|fr_date }}</td><td>{% if h.status == 'suspendu' %}{{ badge('Suspendu','bad') }}{% elif h.ends < today %}{{ badge('Terminé') }}{% elif h.starts > today %}{{ badge('À venir','warn') }}{% else %}{{ badge('En cours','ok') }}{% endif %}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">Aucun historique.</p>{% endif %}</section>
+<h2>Formules proposées</h2><div class="grid">{% for p in plans %}<article class="card"><h3>{{ p.name }}</h3><p class="muted">{{ p.description }}</p><p>{% if p.price %}<strong>{{ p.price|int }} DH</strong> · {% endif %}{{ p.duration_days }} jours</p></article>{% endfor %}</div>
+{% endblock %}

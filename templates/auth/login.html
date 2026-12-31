@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="welcome">
+<div class="welcome-art"><img class="athlete" src="{{ url_for('static', filename='athlete.svg') }}" alt="Athlète faisant un squat, analysé par le coach visuel" width="440" height="470"><p>Entraînez-vous comme un champion.</p></div>
+<section class="panel auth">
+{% set next = request.args.get('next','') %}
+{% if easy %}
+  <h1>Bienvenue 👋</h1><p class="muted">Écrivez votre prénom, c’est tout. Pas d’e-mail, pas de mot de passe.</p>
+  <form method="post" action="{{ url_for('auth.quick_login', next=next or none) }}" class="stack">{{ csrf() }}
+    <label>Votre prénom<input class="big" name="name" maxlength="40" placeholder="Ex. : Anas" autofocus></label>
+    <button class="btn big">Entrer</button></form>
+  <p class="muted center-text">ou entrer comme</p>
+  <form method="post" action="{{ url_for('auth.quick_login') }}" class="actions choice">{{ csrf() }}
+    <button class="btn ghost" name="role" value="coach">Coach</button>
+    <button class="btn ghost" name="role" value="admin">Administrateur</button></form>
+  <details class="faq"><summary>J’ai un compte avec mot de passe</summary>
+<form method="post" class="stack">{{ csrf() }}
+  <label>Adresse e-mail<input type="email" name="email" value="{{ email }}" autocomplete="username" required autofocus></label>
+  <label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="btn">Se connecter</button>
+</form>
+<p class="muted">Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>
+<p class="muted"><small>Mot de passe oublié ? Un administrateur du centre peut le réinitialiser.</small></p>
+</details>
+{% else %}
+  <span class="eyebrow">Espace personnel</span><h1>Connexion</h1>
+<form method="post" class="stack">{{ csrf() }}
+  <label>Adresse e-mail<input type="email" name="email" value="{{ email }}" autocomplete="username" required autofocus></label>
+  <label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="btn">Se connecter</button>
+</form>
+<p class="muted">Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>
+<p class="muted"><small>Mot de passe oublié ? Un administrateur du centre peut le réinitialiser.</small></p>
+{% endif %}
+</section>
+</div>
+{% endblock %}

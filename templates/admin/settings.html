@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block title %}Paramètres{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Paramètres du centre</h1></div>
+<section class="panel narrow"><form method="post" class="stack">{{ csrf() }}<label>Délai minimal d’annulation (heures)<input type="number" name="cancel_hours" min="0" max="72" value="{{ hours }}" required></label><button class="btn">Enregistrer</button></form></section>
+{% endblock %}

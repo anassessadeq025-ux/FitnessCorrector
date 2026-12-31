@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge %}{% block title %}Formules{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Formules d’abonnement</h1><p>Durée, prix indicatif et conditions.</p></div></div>
+<section class="panel"><h2>{{ 'Modifier la formule' if edit else 'Nouvelle formule' }}</h2><form method="post" action="/admin/formules" class="form">{{ csrf() }}<input type="hidden" name="id" value="{{ edit.id if edit else '' }}">
+<label>Nom<input name="name" value="{{ edit.name if edit else '' }}" maxlength="40" required></label>
+<label>Durée (jours)<input type="number" name="duration_days" min="1" max="1095" value="{{ edit.duration_days if edit else 30 }}" required></label>
+<label>Prix (DH)<input type="number" name="price" min="0" max="999999" value="{{ edit.price|int if edit else 0 }}" required></label>
+<label class="wide">Accès et conditions<input name="description" maxlength="300" value="{{ edit.description if edit else '' }}"></label>
+<div class="actions"><button class="btn">Enregistrer</button>{% if edit %}<a href="/admin/formules">Annuler</a>{% endif %}</div></form></section>
+<section class="panel table-wrap"><table><thead><tr><th>Formule</th><th>Durée</th><th>Prix</th><th>Abonnements</th><th>État</th><th>Actions</th></tr></thead><tbody>
+{% for p in rows %}<tr><td><strong>{{ p.name }}</strong><br><small class="muted">{{ p.description }}</small></td><td>{{ p.duration_days }} j</td><td>{{ p.price|int }} DH</td><td>{{ p.used }}</td><td>{{ badge('Archivée') if p.archived else badge('Active','ok') }}</td>
+<td><div class="actions"><a class="btn ghost small" href="/admin/formules?edit={{ p.id }}">Modifier</a><form method="post" action="/admin/formules/{{ p.id }}/{{ 'restaurer' if p.archived else 'supprimer' }}">{{ csrf() }}<button class="btn {{ 'ghost' if p.archived else 'danger' }} small" {% if not p.archived %}data-confirm="Supprimer ou archiver cette formule ?"{% endif %}>{{ 'Restaurer' if p.archived else 'Supprimer' }}</button></form></div></td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

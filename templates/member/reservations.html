@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge, empty %}{% block title %}Mes réservations{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Mes réservations</h1><p>Historique complet. Annulation jusqu’à {{ hours }} h avant la séance.</p></div></div>
+<form class="filters" method="get">
+ <label>Période<select name="periode"><option value="">Toutes</option><option value="avenir" {{ 'selected' if period == 'avenir' }}>À venir</option><option value="passees" {{ 'selected' if period == 'passees' }}>Passées</option></select></label>
+ <label>Statut<select name="statut"><option value="">Tous</option><option value="confirmee" {{ 'selected' if status == 'confirmee' }}>Confirmées</option><option value="annulee" {{ 'selected' if status == 'annulee' }}>Annulées</option></select></label>
+ <label>Date<input type="date" name="day" value="{{ day }}"></label><button class="btn">Filtrer</button></form>
+{% if rows %}<section class="panel table-wrap"><table><thead><tr><th>Date</th><th>Activité</th><th>Coach</th><th>Salle</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.starts|fr_datetime }}</td><td>{{ r.name }}</td><td>{{ r.coach or '—' }}</td><td>{{ r.room }}</td>
+<td>{{ badge('Confirmée','ok') if r.status == 'confirmee' else badge('Annulée','bad') }} {% if r.attendance %}{{ badge('Présent' if r.attendance == 'present' else 'Absent') }}{% endif %}</td>
+<td>{% if r.status == 'confirmee' and r.starts > cancel_limit and not r.archived %}<form method="post" action="/seances/{{ r.id }}/annuler">{{ csrf() }}<input type="hidden" name="next" value="{{ request.full_path }}"><button class="btn danger small" data-confirm="Annuler cette réservation ?">Annuler</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></section>{% else %}{{ empty('Aucune réservation ne correspond.') }}{% endif %}
+{% endblock %}

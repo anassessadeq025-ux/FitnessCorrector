@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import badge, empty %}{% block title %}Activités{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Nos activités</h1><p>Niveau, durée, coach et capacité de chaque cours.</p></div></div>
+{% if activities %}<div class="grid">{% for a in activities %}
+<article class="card">{{ badge(a.level) }}<h3>{{ a.name }}</h3><p class="muted">{{ a.description or 'Description à venir.' }}</p>
+<p>{{ a.duration }} min{% if a.capacity %} · jusqu’à {{ a.capacity }} places{% endif %}</p><p>Coach : {{ (a.coaches or 'à définir')|replace(',', ', ') }}</p>
+<a class="btn ghost block" href="{{ url_for('public.planning', activity=a.id) }}">Voir les séances</a></article>
+{% endfor %}</div>{% else %}{{ empty('Aucune activité publiée.') }}{% endif %}
+{% endblock %}

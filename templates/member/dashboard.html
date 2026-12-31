@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "macros.html" import tile, session_card, empty, icon %}{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Bonjour {{ user.name.split()[0] }} 👋</h1><p>Que voulez-vous faire ? Cliquez sur une case.</p></div></div>
+<div class="steps">
+ <a class="step" href="/planning"><b>1</b>{{ icon('calendar') }}<strong>Réserver un cours</strong><span>Choisissez une séance, puis « Réserver ».</span></a>
+ <a class="step" href="/coach"><b>2</b>{{ icon('camera') }}<strong>M’entraîner avec la caméra</strong><span>Le coach compte vos répétitions.</span></a>
+ <a class="step" href="/performances"><b>3</b>{{ icon('chart') }}<strong>Voir mes résultats</strong><span>Vos séries enregistrées.</span></a>
+</div>
+{% if membership.tone != 'ok' %}<p class="alert {{ 'warn' if membership.tone == 'warn' else 'error' }}" role="status">{% if membership.tone == 'warn' %}Votre abonnement expire dans {{ membership.days_left }} jour(s).{% else %}Abonnement : {{ membership.label }}. La réservation est bloquée, contactez le responsable du centre.{% endif %}</p>{% endif %}
+<div class="tiles">
+ {{ tile('Abonnement', membership.label, (membership.sub.plan + ' · jusqu’au ' + membership.sub.ends|fr_date) if membership.sub else 'Aucune formule', 'card') }}
+ {{ tile('Prochaine séance', mine[0].starts[11:16] if mine else '—', (mine[0].name + ' · ' + mine[0].starts|fr_date) if mine else 'Rien de réservé', 'calendar') }}
+ {{ tile('Séances suivies', attended, 'réservations passées', 'check') }}
+ {{ tile('Répétitions analysées', stats.reps, stats.good|string + ' dans les critères', 'chart') }}
+</div>
+<h2>Mes séances à venir</h2>
+{% if mine %}<div class="grid">{% for s in mine %}{{ session_card(s, user, '/tableau-de-bord') }}{% endfor %}</div>{% else %}{{ empty('Vous n’avez aucune séance réservée.') }}{% endif %}
+{% endblock %}

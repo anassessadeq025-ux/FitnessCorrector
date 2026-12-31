@@ -1,0 +1,57 @@
+{% from "macros.html" import icon, csrf %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Fitness Corrector{% endblock %} · Fitness Corrector</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ 'app' if user else 'site' }} {% block body_class %}{% endblock %}">
+<a class="skip" href="#contenu">Aller au contenu</a>
+{% set path = request.path %}
+{% macro link(href, label, name, exact=False) -%}
+<a href="{{ href }}" {% if path == href or (not exact and path.startswith(href + '/')) %}class="active" aria-current="page"{% endif %}>{{ icon(name) }}<span>{{ label }}</span></a>
+{%- endmacro %}
+<header class="{{ 'sidebar' if user else 'topbar' }}">
+  <a class="brand" href="/"><img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="34" height="34">FITNESS<em>CORRECTOR</em></a>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">{{ icon('menu') }}<span class="sr">Menu</span></button>
+  <nav id="nav" aria-label="Navigation principale">
+  {% if not user %}
+    {{ link('/activites','Activités','activity') }}{{ link('/planning','Planning','calendar') }}{{ link('/catalogue','Exercices','dumbbell') }}{{ link('/contact','Contact & FAQ','info') }}
+    {% if easy %}<a class="btn accent" href="/connexion">Entrer</a>{% else %}<a class="btn ghost light" href="/connexion">Connexion</a><a class="btn accent" href="/inscription">Inscription</a>{% endif %}
+  {% elif user.role == 'admin' %}
+    <p>Pilotage</p>{{ link('/admin','Tableau de bord','chart',True) }}{{ link('/admin/utilisateurs','Utilisateurs & coachs','users') }}
+    {{ link('/gestion/membres','Adhérents','user') }}{{ link('/gestion/activites','Activités','activity') }}{{ link('/gestion/seances','Séances','calendar') }}
+    {{ link('/gestion/reservations','Réservations','check') }}{{ link('/admin/formules','Formules','grid') }}{{ link('/admin/abonnements','Abonnements','card') }}
+    <p>Outils</p>{{ link('/catalogue','Exercices','dumbbell') }}{{ link('/coach','Coach visuel','camera') }}{{ link('/admin/journal','Journal d’audit','list') }}{{ link('/admin/parametres','Paramètres','gear') }}
+  {% elif user.role == 'coach' %}
+    <p>Espace coach</p>{{ link('/gestion/coach','Tableau de bord','chart') }}{{ link('/gestion/seances','Mes séances','calendar') }}{{ link('/gestion/reservations','Réservations','check') }}
+    {{ link('/gestion/membres','Adhérents','users') }}{{ link('/gestion/activites','Activités','activity') }}
+    <p>Entraînement</p>{{ link('/catalogue','Exercices','dumbbell') }}{{ link('/coach','Coach visuel','camera') }}
+  {% else %}
+    {{ link('/tableau-de-bord','Accueil','home') }}{{ link('/planning','Réserver un cours','calendar') }}{{ link('/coach','Coach caméra','camera') }}
+    {{ link('/reservations','Mes réservations','check') }}{{ link('/performances','Mes résultats','chart') }}{{ link('/catalogue','Exercices','dumbbell') }}
+    <details class="more" {% if path in ['/abonnement','/activites','/contact'] %}open{% endif %}><summary>Plus</summary>
+    {{ link('/abonnement','Mon abonnement','card') }}{{ link('/activites','Activités','activity') }}{{ link('/contact','Aide & contact','info') }}</details>
+  {% endif %}
+  {% if user %}
+    <div class="account">
+      <a href="/compte"><span class="avatar">{{ user.name[:1]|upper }}</span><span><strong>{{ user.name }}</strong><small>{{ ROLES[user.role] }}</small></span></a>
+      <form method="post" action="/deconnexion">{{ csrf() }}<button class="logout">{{ icon('logout') }}<span>Se déconnecter</span></button></form>
+    </div>
+  {% endif %}
+  </nav>
+</header>
+<main id="contenu">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<p class="alert {{ category if category != 'message' else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% if not user %}<footer class="footer"><span>Fitness Corrector · Projet académique PFA</span><a href="/confidentialite">Confidentialité</a></footer>{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

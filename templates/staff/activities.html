@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, badge, empty %}{% block title %}Activités{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Gestion des activités</h1><p>{{ rows|length }} activité(s)</p></div><a class="btn" href="/gestion/activites/nouvelle">Nouvelle activité</a></div>
+{% if rows %}<section class="panel table-wrap"><table><thead><tr><th>Nom</th><th>Niveau</th><th>Durée</th><th>Séances</th><th>État</th><th>Actions</th></tr></thead><tbody>
+{% for a in rows %}<tr><td><strong>{{ a.name }}</strong></td><td>{{ a.level }}</td><td>{{ a.duration }} min</td><td>{{ a.sessions }}</td><td>{{ badge('Archivée') if a.archived else badge('Active','ok') }}</td>
+<td><div class="actions"><a class="btn ghost small" href="/gestion/activites/{{ a.id }}">Modifier</a>
+{% if user.role == 'admin' %}<form method="post" action="/gestion/activites/{{ a.id }}/{{ 'restaurer' if a.archived else 'archiver' }}">{{ csrf() }}<button class="btn ghost small">{{ 'Restaurer' if a.archived else 'Archiver' }}</button></form>
+<form method="post" action="/gestion/activites/{{ a.id }}/supprimer">{{ csrf() }}<button class="btn danger small" data-confirm="Supprimer définitivement cette activité ?">Supprimer</button></form>{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></section>{% else %}{{ empty('Aucune activité.') }}{% endif %}
+{% endblock %}

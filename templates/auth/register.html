@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block title %}Inscription{% endblock %}
+{% block content %}
+<section class="panel auth wide-auth"><span class="eyebrow">Nouvel adhérent</span><h1>Créer un compte</h1>
+<form method="post" class="form">{{ csrf() }}
+  <label>Prénom<input name="first_name" value="{{ values.get('first_name','') }}" maxlength="40" required></label>
+  <label>Nom<input name="last_name" value="{{ values.get('last_name','') }}" maxlength="40" required></label>
+  <label class="wide">Adresse e-mail<input type="email" name="email" value="{{ values.get('email','') }}" autocomplete="username" required></label>
+  <label>Mot de passe<input type="password" name="password" minlength="8" autocomplete="new-password" required><small class="muted">8 caractères min., une lettre et un chiffre</small></label>
+  <label>Confirmation<input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>
+  <label class="wide"><input type="checkbox" name="consent" required>J’accepte la <a href="/confidentialite">politique de confidentialité</a>.</label>
+  <div class="actions"><button class="btn">Créer mon compte</button><a href="/connexion">J’ai déjà un compte</a></div>
+</form></section>
+{% endblock %}

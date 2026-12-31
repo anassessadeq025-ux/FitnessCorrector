@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% from "macros.html" import icon, badge %}{% block title %}Coach visuel{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">Vision par ordinateur</span><h1>Coach visuel</h1><p id="hint"></p></div><a href="/performances">Mes performances →</a></div>
+<ol class="howto"><li>Choisissez l’exercice.</li><li>Cliquez sur <strong>Démarrer la caméra</strong>, puis « Autoriser ».</li><li>Mettez-vous <strong>de côté</strong>, à 2 ou 3 mètres.</li></ol>
+<div class="filters">
+  <label>Exercice<select id="exercise">{% for key, label in EXERCISES.items() %}<option value="{{ key }}" {{ 'selected' if key == selected }}>{{ label }}</option>{% endfor %}</select></label>
+  <label>Objectif (répétitions)<input type="number" id="target" min="1" max="100" value="10"></label>
+  <button class="btn" id="start" type="button">{{ icon('camera') }} Démarrer la caméra</button>
+  <button class="btn ghost" id="stop" type="button" disabled>Arrêter</button>
+  <button class="btn ghost" id="reset" type="button">Remettre à zéro</button>
+  <button class="btn accent" id="save" type="button" disabled data-csrf="{{ csrf_token() }}">Enregistrer la série</button>
+</div>
+<div class="coach-layout">
+  <section>
+    <div class="camera mirror" id="camera"><video id="video" autoplay playsinline muted></video><canvas id="overlay"></canvas>
+      <div class="camera-off">{{ icon('camera') }}<p>Caméra éteinte.<br>Placez-vous de profil, à 2 ou 3 mètres, corps entier visible.</p></div></div>
+    <div class="chips"><span class="badge neutral" id="chip-camera">Caméra : éteinte</span><span class="badge neutral" id="chip-model">Modèle : non chargé</span><span class="badge neutral" id="chip-pose">Personne : non détectée</span>
+      <label><input type="checkbox" id="mirror" checked>Effet miroir</label><label><input type="checkbox" id="voice">Retour vocal</label></div>
+  </section>
+  <aside class="panel">
+    <h2>Retour du coach</h2>
+    <p class="verdict" id="feedback" role="status" aria-live="polite">Caméra arrêtée.</p>
+    <div class="metrics">
+      <div><strong id="reps">0</strong><span>Répétitions</span></div><div><strong id="good">0</strong><span>Correctes</span></div><div><strong id="partial">0</strong><span>Incomplètes</span></div>
+      <div><strong id="angle">—</strong><span>Angle</span></div><div><strong id="quality">—</strong><span>Qualité</span></div><div><strong id="time">0:00</strong><span>Durée</span></div>
+    </div>
+    <label>Amplitude du mouvement<progress id="range" max="100" value="0"></progress></label>
+    <label>Objectif de la série<progress id="goal" max="10" value="0"></progress></label>
+    <p id="saved" role="status"></p>
+  </aside>
+</div>
+<p class="alert info">Retour indicatif fondé sur des angles 2D : il ne vérifie pas toute la technique et ne remplace pas un coach. Arrêtez en cas de douleur. Les images restent dans votre navigateur.</p>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='coach/live.mjs') }}"></script>{% endblock %}

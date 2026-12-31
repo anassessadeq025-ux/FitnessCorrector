@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block title %}Activité{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Modifier l’activité' if row else 'Nouvelle activité' }}</h1></div>
+<section class="panel narrow"><form method="post" class="form">{{ csrf() }}
+<label class="wide">Nom<input name="name" value="{{ values['name'] if values else '' }}" maxlength="60" required></label>
+<label>Niveau<select name="level">{% for l in levels %}<option {{ 'selected' if values and values['level'] == l }}>{{ l }}</option>{% endfor %}</select></label>
+<label>Durée (min)<input type="number" name="duration" min="5" max="240" value="{{ values['duration'] if values else 45 }}" required></label>
+<label class="wide">Description<textarea name="description" rows="4" maxlength="500">{{ values['description'] if values else '' }}</textarea></label>
+<div class="actions"><button class="btn">Enregistrer</button><a href="/gestion/activites">Annuler</a></div></form></section>
+{% endblock %}

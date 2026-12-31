@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block title %}Compte{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Modifier le compte' if row else 'Nouveau compte' }}</h1></div>
+<section class="panel narrow"><form method="post" class="form" autocomplete="off">{{ csrf() }}
+<label>Nom complet<input name="name" value="{{ values['name'] if values else '' }}" maxlength="80" required></label>
+<label>E-mail<input type="email" name="email" value="{{ (values['email'] if values else '') or '' }}" required></label>
+<label>Téléphone<input name="phone" value="{{ values['phone'] if values else '' }}" maxlength="30"></label>
+<label>Rôle<select name="role">{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if (values and values['role'] == k) or (not values and k == 'adherent') }}>{{ v }}</option>{% endfor %}</select></label>
+<label>Statut<select name="status">{% for k, v in [('actif','Actif'),('suspendu','Suspendu'),('archive','Archivé')] %}<option value="{{ k }}" {{ 'selected' if values and values['status'] == k }}>{{ v }}</option>{% endfor %}</select></label>
+<label>Motif <small class="muted">(si suspendu ou archivé)</small><input name="status_reason" value="{{ values['status_reason'] if values else '' }}" maxlength="200"></label>
+<label class="wide">{{ 'Nouveau mot de passe (laisser vide pour le conserver)' if row else 'Mot de passe initial' }}<input type="password" name="password" minlength="8" autocomplete="new-password" {{ '' if row else 'required' }}></label>
+<div class="actions"><button class="btn">Enregistrer</button><a href="/admin/utilisateurs">Annuler</a></div></form></section>
+{% endblock %}
